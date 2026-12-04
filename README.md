@@ -73,6 +73,19 @@ bits (not contents), and needs no credentials:
   --fs-path ~/.ssh,~/.aws --format json
 ```
 
+## Installation (Distributions)
+
+**Nixpkgs/NixOS**
+
+For Nix or NixOS users is a package available. Keep in mind that the latest releases might only
+be present in the `unstable` channel.
+
+```bash
+nix-env -iA nixos.diego
+
+nix-shell -p diego
+```
+
 ## Common options
 
 | Option | Purpose |
