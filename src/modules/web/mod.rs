@@ -100,6 +100,7 @@ fn observed_header_names(headers: &HeaderMap) -> Vec<String> {
 fn add_probe_evidence(mut finding: Finding, requests: u8, headers: Option<&HeaderMap>) -> Finding {
     if let Some(evidence) = finding.evidence.as_object_mut() {
         evidence.insert("request_count".into(), serde_json::json!(requests));
+        evidence.insert("request_failure_count".into(), serde_json::json!(0));
         if let Some(headers) = headers {
             evidence.insert(
                 "observed_header_names".into(),
@@ -175,8 +176,11 @@ pub async fn scan_target(raw: &str, timeout_secs: u64) -> Vec<Finding> {
         Err(error) => {
             let mut skipped = Finding::skipped("web", &format!("Target rejected: {error}"))
                 .with_outcome(Outcome::Unavailable);
-            skipped.evidence =
-                serde_json::json!({"request_count": 0, "failure_reason": "invalid_target"});
+            skipped.evidence = serde_json::json!({
+                "request_count": 0,
+                "request_failure_count": 0,
+                "failure_reason": "invalid_target",
+            });
             return vec![skipped];
         }
     };
@@ -197,8 +201,11 @@ pub async fn scan_target(raw: &str, timeout_secs: u64) -> Vec<Finding> {
                 &format!("Could not initialise HTTP client ({error})"),
             )
             .with_outcome(Outcome::Unavailable);
-            skipped.evidence =
-                serde_json::json!({"request_count": 0, "failure_reason": "client_initialization"});
+            skipped.evidence = serde_json::json!({
+                "request_count": 0,
+                "request_failure_count": 0,
+                "failure_reason": "client_initialization",
+            });
             return vec![skipped];
         }
     };
@@ -225,7 +232,10 @@ pub async fn scan_target(raw: &str, timeout_secs: u64) -> Vec<Finding> {
                 Finding::skipped("web", &format!("{target}: request failed ({error})"))
                     .with_outcome(Outcome::Unavailable);
             skipped.evidence = serde_json::json!({
-                "target": target, "request_count": requests, "failure_reason": reason,
+                "target": target,
+                "request_count": requests,
+                "request_failure_count": 1,
+                "failure_reason": reason,
             });
             vec![skipped]
         }

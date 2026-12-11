@@ -84,6 +84,7 @@ fn add_probe_evidence(mut finding: Finding, requests: u8, headers: Option<&Heade
     let evidence = finding.evidence.as_object_mut();
     if let Some(evidence) = evidence {
         evidence.insert("request_count".into(), serde_json::json!(requests));
+        evidence.insert("request_failure_count".into(), serde_json::json!(0));
         if let Some(headers) = headers {
             let names: Vec<&str> = ["x-pingback", "content-type", "location"]
                 .into_iter()
@@ -153,8 +154,11 @@ pub async fn scan_site_root(raw: &str, timeout_secs: u64) -> Vec<Finding> {
         Err(error) => {
             let mut skipped = Finding::skipped("wordpress", &format!("Target rejected: {error}"))
                 .with_outcome(Outcome::Unavailable);
-            skipped.evidence =
-                serde_json::json!({"request_count": 0, "failure_reason": "invalid_target"});
+            skipped.evidence = serde_json::json!({
+                "request_count": 0,
+                "request_failure_count": 0,
+                "failure_reason": "invalid_target",
+            });
             return vec![skipped];
         }
     };
@@ -175,14 +179,18 @@ pub async fn scan_site_root(raw: &str, timeout_secs: u64) -> Vec<Finding> {
                 &format!("Could not initialise HTTP client ({error})"),
             )
             .with_outcome(Outcome::Unavailable);
-            skipped.evidence =
-                serde_json::json!({"request_count": 0, "failure_reason": "client_initialization"});
+            skipped.evidence = serde_json::json!({
+                "request_count": 0,
+                "request_failure_count": 0,
+                "failure_reason": "client_initialization",
+            });
             return vec![skipped];
         }
     };
     let target = base.as_str().to_string();
     let mut findings = Vec::new();
     let mut request_count = 1u8;
+    let mut request_failures = 0u8;
     eprintln!("[+] wordpress: checking {target}");
     match bounded_get(&client, base.clone()).await {
         Ok((status, headers, body)) => {
@@ -209,7 +217,12 @@ pub async fn scan_site_root(raw: &str, timeout_secs: u64) -> Vec<Finding> {
                 &format!("{target}: root request failed ({error})"),
             )
             .with_outcome(Outcome::Unavailable);
-            skipped.evidence = serde_json::json!({"target": target, "request_count": request_count, "failure_reason": reason});
+            skipped.evidence = serde_json::json!({
+                "target": target,
+                "request_count": request_count,
+                "request_failure_count": 1,
+                "failure_reason": reason,
+            });
             return vec![skipped];
         }
     }
@@ -225,6 +238,7 @@ pub async fn scan_site_root(raw: &str, timeout_secs: u64) -> Vec<Finding> {
                 }
             }
             Err(error) => {
+                request_failures += 1;
                 let reason = if error.is_timeout() {
                     "timeout"
                 } else if error.is_connect() {
@@ -248,6 +262,10 @@ pub async fn scan_site_root(raw: &str, timeout_secs: u64) -> Vec<Finding> {
     for finding in &mut findings {
         if let Some(evidence) = finding.evidence.as_object_mut() {
             evidence.insert("request_count".into(), serde_json::json!(request_count));
+            evidence.insert(
+                "request_failure_count".into(),
+                serde_json::json!(request_failures),
+            );
         }
     }
     findings

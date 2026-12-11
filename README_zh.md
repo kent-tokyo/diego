@@ -1,12 +1,12 @@
 # diego
 
-已发布的当前版本是 **v0.24.0**：包括 Active Directory 诊断，以及无需凭据的邮件 DNS、指定 TLS 端点、指定 Unix 路径、Web 响应头和 WordPress 检查，以及本地 Web UI。本地 UI 可切换英语、日语、简体中文和繁体中文。
+**v0.25.0** 包括 Active Directory 诊断，以及无需凭据的邮件 DNS、指定 TLS 端点、指定 Unix 路径、Web 响应头和 WordPress 检查，以及本地 Web UI。本地 UI 可切换英语、日语、简体中文和繁体中文。
 
 面向获授权的防御人员和评估人员的只读 Active Directory 诊断工具。它以标准域用户权限通过 LDAP、Kerberos 和可选的被动监听收集证据，并输出 JSON、Markdown 或 HTML。
 
 diego 不修改目录、不执行操作系统命令、不破解哈希，也不是漏洞利用或横向移动框架。Pure Rust 只能减少操作主机上的解释器运行时遥测，不能规避 DC 或网络侧检测。详见 [Threat Model](docs/THREAT_MODEL.md)。
 
-功能包括只读 LDAP/Kerberos 诊断、可选的本地被动观察、邮件 DNS、指定 TLS 端点和 Unix 文件权限检查。开发中的 Web/WordPress 功能只接受明确指定的 URL 或站点根目录：每个 URL 只发出有限的未认证请求，不跟随重定向、不爬取、不认证、不枚举用户或插件、不验证 CVE，也不发送攻击载荷。
+功能包括只读 LDAP/Kerberos 诊断、可选的本地被动观察、邮件 DNS、指定 TLS 端点和 Unix 文件权限检查。Web/WordPress 功能只接受明确指定的 URL 或站点根目录：每个 URL 只发出有限的未认证请求，不跟随重定向、不爬取、不认证、不枚举用户或插件、不验证 CVE，也不发送攻击载荷。
 
 ~~~bash
 cargo build --release

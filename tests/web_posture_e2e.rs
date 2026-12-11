@@ -88,6 +88,7 @@ async fn web_head_fallback_uses_one_range_get_and_reports_both_requests() {
             .contains("range: bytes=0-0")
     );
     assert_eq!(findings[0].evidence["request_count"], 2);
+    assert_eq!(findings[0].evidence["request_failure_count"], 0);
 }
 
 #[tokio::test]
@@ -98,6 +99,7 @@ async fn web_malformed_reply_is_unavailable_with_reason() {
     assert_eq!(findings[0].outcome, Some(Outcome::Unavailable));
     assert_eq!(findings[0].evidence["request_count"], 1);
     assert_eq!(findings[0].evidence["failure_reason"], "request_failed");
+    assert_eq!(findings[0].evidence["request_failure_count"], 1);
 }
 
 #[tokio::test]
@@ -116,6 +118,7 @@ async fn web_timeout_is_reported_without_retry() {
     assert_eq!(findings[0].outcome, Some(Outcome::Unavailable));
     assert_eq!(findings[0].evidence["request_count"], 1);
     assert_eq!(findings[0].evidence["failure_reason"], "timeout");
+    assert_eq!(findings[0].evidence["request_failure_count"], 1);
 }
 
 #[tokio::test]
@@ -126,6 +129,7 @@ async fn wordpress_redirect_stops_at_root() {
     assert_eq!(requests.len(), 1);
     assert!(requests[0].starts_with("GET / HTTP/1.1"));
     assert_eq!(findings[0].id, "WP-ROOT-INCONCLUSIVE");
+    assert_eq!(findings[0].evidence["request_failure_count"], 0);
     assert_eq!(findings[0].outcome, Some(Outcome::Inconclusive));
     assert_eq!(findings[0].evidence["request_count"], 1);
 }
@@ -182,5 +186,50 @@ async fn rejected_urls_never_echo_secrets_into_findings() {
         assert!(!serialised.contains("secret"));
         assert_eq!(findings[0].outcome, Some(Outcome::Unavailable));
         assert_eq!(findings[0].evidence["request_count"], 0);
+        assert_eq!(findings[0].evidence["request_failure_count"], 0);
     }
+}
+
+#[tokio::test]
+async fn wordpress_preserves_findings_when_one_endpoint_fails() {
+    let (target, server) = fixture(vec![
+        response("200 OK", "", ""),
+        "malformed HTTP response\r\n".into(),
+        response("200 OK", "", ""),
+        response("404 Not Found", "", ""),
+    ])
+    .await;
+    let findings = wordpress::scan_site_root(&target, 3).await;
+    let requests = server.await.unwrap();
+    assert_eq!(requests.len(), 4);
+    assert!(requests[1].starts_with("HEAD /xmlrpc.php HTTP/1.1"));
+    assert!(requests[2].starts_with("HEAD /wp-json/ HTTP/1.1"));
+    assert!(findings.iter().any(|finding| {
+        finding.outcome == Some(Outcome::Unavailable)
+            && finding.evidence["path"] == "xmlrpc.php"
+            && finding.evidence["failure_reason"] == "request_failed"
+    }));
+    assert!(findings.iter().any(|finding| {
+        finding.id == "WP-REST-API-PUBLIC" && finding.outcome == Some(Outcome::Exposed)
+    }));
+    assert!(findings.iter().all(|finding| {
+        finding.evidence["request_count"] == 4 && finding.evidence["request_failure_count"] == 1
+    }));
+}
+
+#[tokio::test]
+async fn wordpress_truncated_root_body_stops_endpoint_checks() {
+    let (target, server) = fixture(vec![
+        "HTTP/1.1 200 OK\r\nContent-Length: 100\r\nConnection: close\r\n\r\nshort".into(),
+    ])
+    .await;
+    let findings = wordpress::scan_site_root(&target, 3).await;
+    let requests = server.await.unwrap();
+    assert_eq!(requests.len(), 1);
+    assert!(requests[0].starts_with("GET / HTTP/1.1"));
+    assert_eq!(findings.len(), 1);
+    assert_eq!(findings[0].outcome, Some(Outcome::Unavailable));
+    assert_eq!(findings[0].evidence["request_count"], 1);
+    assert_eq!(findings[0].evidence["request_failure_count"], 1);
+    assert_eq!(findings[0].evidence["failure_reason"], "request_failed");
 }

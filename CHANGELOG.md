@@ -7,8 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.25.0] - 2026-12-12
+
+### Added
+- Documented the platforms, privileges, network requirements, and limits for each diagnostic surface.
+- Added loopback coverage for incomplete WordPress responses and verified that v0.24.0 reports remain readable.
+
 ### Changed
-- Web and WordPress findings now report the outcome, attempted requests, and available evidence. Inconclusive responses are tracked separately from successful checks.
+- Web and WordPress findings now report the outcome, attempted and failed requests, and available evidence. Inconclusive responses are tracked separately from successful checks.
 
 ### Security
 - Updated locked dependencies to address RustSec advisories.
