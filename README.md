@@ -73,6 +73,19 @@ acknowledgement, stores no results, and never binds to a remote interface.
 The interface switches between English, Japanese, Simplified Chinese, and
 Traditional Chinese; raw diagnostic evidence is preserved in the report.
 
+## Installation (Distributions)
+
+**Nixpkgs/NixOS**
+
+For Nix or NixOS users is a package available. Keep in mind that the latest releases might only
+be present in the `unstable` channel.
+
+```bash
+nix-env -iA nixos.diego
+
+nix-shell -p diego
+```
+
 ## Common options
 
 | Option | Purpose |
