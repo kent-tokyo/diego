@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- Web and WordPress findings now report the outcome, attempted requests, and available evidence. Inconclusive responses are tracked separately from successful checks.
+
+### Security
+- Updated locked dependencies to address RustSec advisories.
+
 ## [0.24.0] - 2026-10-16
 
 ### Added
