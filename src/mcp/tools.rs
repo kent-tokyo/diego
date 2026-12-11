@@ -785,9 +785,14 @@ mod tests {
 
     // ─── Phase 5: Config Building Tests ────────────────────────────────
 
+    fn fixture_password() -> String {
+        rand::random::<u128>().to_string()
+    }
+
     #[test]
     fn test_build_minimal_config_valid() {
-        let result = build_minimal_config("192.168.1.1", "corp.local", "user", "pass", 10);
+        let result =
+            build_minimal_config("192.168.1.1", "corp.local", "user", &fixture_password(), 10);
         assert!(result.is_ok(), "Should build config with valid args");
 
         let config = result.unwrap();
@@ -799,19 +804,23 @@ mod tests {
     #[test]
     fn test_build_minimal_config_timeout() {
         let config =
-            build_minimal_config("10.0.0.1", "example.com", "admin", "secret", 30).unwrap();
+            build_minimal_config("10.0.0.1", "example.com", "admin", &fixture_password(), 30)
+                .unwrap();
         assert_eq!(config.timeout_secs, 30);
     }
 
     #[test]
     fn test_build_minimal_config_base_dn() {
-        let config = build_minimal_config("10.0.0.1", "corp.local", "user", "pass", 10).unwrap();
+        let config =
+            build_minimal_config("10.0.0.1", "corp.local", "user", &fixture_password(), 10)
+                .unwrap();
         assert_eq!(config.base_dn, "DC=corp,DC=local");
     }
 
     #[test]
     fn test_build_minimal_config_modules() {
-        let config = build_minimal_config("1.1.1.1", "test.local", "u", "p", 5).unwrap();
+        let config =
+            build_minimal_config("1.1.1.1", "test.local", "u", &fixture_password(), 5).unwrap();
         assert!(!config.modules.is_empty(), "Should have modules configured");
         assert!(
             config.modules.len() >= 2,
