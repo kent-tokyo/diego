@@ -1,14 +1,14 @@
 # diego — Threat Model
 
-diego accepts only unprivileged, read-only, bounded checks for authorised
-operators.
+diego provides read-only, bounded checks for authorised operators. See
+[Supported environments](SUPPORT.md) for the access each check needs.
 
 ## Goals
 
 - Diagnose AD configuration with standard domain-user access, and inspect
   public email DNS, named TLS endpoints, and named Unix paths without
   credentials where possible.
-- The unreleased Web and WordPress modules accept only exact, authorised
+- The Web and WordPress modules accept only exact, authorised
   targets with a small documented request bound.
 - Emit prioritised findings and state detection and coverage limits plainly.
 

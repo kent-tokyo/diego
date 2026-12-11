@@ -1,6 +1,6 @@
 # diego
 
-公開済みの現行版は **v0.24.0** です。標準ユーザー権限で利用できる、読み取り専用のメール DNS、TLS、ファイル権限、Web ヘッダー、WordPress ポスチャ診断とローカル Web UI を含みます。
+**v0.25.0** では、標準ユーザー権限で利用できる読み取り専用のメール DNS、TLS、ファイル権限、Web ヘッダー、WordPress ポスチャ診断とローカル Web UI が使えます。
 
 認可された防御者・評価者向けの、読み取り専用 Active Directory 診断ツールです。標準ドメイン
 ユーザー権限で LDAP、Kerberos、任意のパッシブ観測を行い、JSON・Markdown・HTML の証拠レポートを出力します。
@@ -90,6 +90,7 @@ cargo clippy --all -- -D warnings
 
 - [ロードマップ](ROADMAP.md) — 現在地とリリース条件
 - [脅威モデル](docs/THREAT_MODEL.md) — 対象範囲と非対象
+- [対応環境と必要な権限](docs/SUPPORT.md)
 - [テスト](docs/TESTING.md) — カバレッジの境界
 - [ベンチマーク](docs/BENCHMARKS.md) — 測定方法。実測値は未掲載
 - [貢献ガイド](CONTRIBUTING.md)、[セキュリティポリシー](SECURITY.md)、[変更履歴](CHANGELOG.md)

@@ -7,7 +7,7 @@ commands, crack hashes, exploit hosts, or move laterally.
 
 ## Current release
 
-**v0.24.0** is the published release. It includes Active Directory diagnostics,
+**v0.25.0** includes Active Directory diagnostics,
 credential-free email/TLS/file-permission checks, bounded Web and WordPress
 posture checks, and a loopback-only Web UI.
 
@@ -106,6 +106,7 @@ cargo clippy --all -- -D warnings
 
 - [Roadmap](ROADMAP.md) — release status and next gates
 - [Threat model](docs/THREAT_MODEL.md) — supported scope and non-goals
+- [Supported environments](docs/SUPPORT.md) — platforms, access, and limits
 - [Testing](docs/TESTING.md) — coverage boundaries
 - [Web and WordPress evidence](docs/POSTURE_EVIDENCE.md) — outcome and request-count contract
 - [Benchmarks](docs/BENCHMARKS.md) — lab methodology; no measured results yet
